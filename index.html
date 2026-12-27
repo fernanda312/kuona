@@ -177,12 +177,12 @@ addEventListener('scroll',()=>$('topo-bar').classList.toggle('scrolled',scrollY>
 function render(){
  document.title=D.brand+' — '+D.tagline;
  $('marcaTopo').innerHTML=D.logo?'<img src="'+esc(D.logo)+'" alt="'+esc(D.brand)+'">':esc(D.brand);
- $('hero').innerHTML=D.heroImgs.map((s,i)=>'<div class="slide'+(i?'':' on')+'"><img src="'+esc(s)+'" alt="Retrato editorial com armação '+esc(D.brand)+'"></div>').join('')
-  +'<div class="hero-txt"><span class="kicker" style="color:var(--ouro2)">'+esc(D.brand)+' · '+esc(D.tagline)+'</span><div class="fio"></div><h1>'+esc(D.heroTitle)+'</h1><p>'+esc(D.heroSub)+'</p><a class="cta" href="#loja">'+esc(D.heroCta)+'</a></div>'
+ $('hero').innerHTML=(D.heroVideo?'<div class="slide on"><video src="'+esc(D.heroVideo)+'" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover"></video></div>':'')+D.heroImgs.map((s,i)=>'<div class="slide'+(i||D.heroVideo?'':' on')+'"><img src="'+esc(s)+'" alt="Retrato editorial com armação '+esc(D.brand)+'"></div>').join('')
+  +'<div class="hero-txt"><span class="kicker" style="color:var(--ouro2)">'+esc(D.brand)+' · '+esc(D.tagline)+'</span><div class="fio"></div><h1>'+esc(D.heroTitle)+'</h1><p>'+esc(D.heroSub)+'</p><a class="cta" href="'+esc(D.heroCtaLink||'#loja')+'">'+esc(D.heroCta)+'</a></div>'
   +'<div class="hero-num"><b id="heroN">01</b>/ 0'+D.heroImgs.length+'<div class="pontos">'+D.heroImgs.map((_,i)=>'<button class="'+(i?'':'on')+'" onclick="slide('+i+')" aria-label="Foto '+(i+1)+'"></button>').join('')+'</div></div>';
  $('catTitle').textContent=D.catTitle;$('shopTitle').textContent=D.shopTitle;
  $('cats').innerHTML=D.cats.map(c=>'<a class="cat rev" href="#loja" onclick="filtrar(decodeURIComponent(\''+enc(c.name)+'\'))"><div class="foto"><img src="'+esc(c.img)+'" alt="'+esc(c.name)+'"></div><div class="leg"><b>'+esc(c.name)+'</b><span>'+esc(c.note)+'</span></div></a>').join('');
- const cats=['Tudo',...new Set(D.products.map(p=>p.cat))];
+ const cats=['Tudo',...new Set([...D.cats.map(c=>c.name),...D.products.map(p=>p.cat)])];
  $('filtros').innerHTML=cats.map(c=>'<button class="'+(c===filtro?'on':'')+'" onclick="filtrar(decodeURIComponent(\''+enc(c)+'\'))">'+esc(c)+'</button>').join('');
  $('grelha').innerHTML=D.products.filter(p=>filtro==='Tudo'||p.cat===filtro).map((p,i)=>
   '<article class="card rev"><div class="foto" onclick="detalhe(decodeURIComponent(\''+enc(p.id)+'\'))"><span class="num">Nº '+String(i+1).padStart(2,'0')+'</span><img src="'+esc(p.img)+'" alt="Armação '+esc(p.name)+'"></div><div class="corpo"><small>'+esc(p.cat)+'</small><div class="linha1"><h3>'+esc(p.name)+'</h3><span class="preco">'+mt(p.price)+'</span></div><button class="add" '+(p.stock<=0?'disabled style="opacity:.45"':'onclick="juntar(decodeURIComponent(\''+enc(p.id)+'\'))"')+'>'+(p.stock<=0?'Esgotado':(ultimoJunto===p.id?'No saco ✓':'Juntar ao saco'))+'</button></div></article>').join('');
@@ -193,7 +193,7 @@ function render(){
  $('mosaico').innerHTML=D.gallery.map((g,i)=>'<figure class="rev" style="cursor:pointer" onclick="verFoto('+i+')"><img src="'+esc(g)+'" alt="Retrato editorial com óculos"></figure>').join('');
  $('quote').textContent=D.quote.replace(/[«»]/g,'');$('quoteName').textContent=D.quoteName;
  $('bookTitle').textContent=D.bookTitle;$('bookText').textContent=D.bookText;
- const ct=esc(D.address)+'<br>'+esc(D.hours)+'<br><a href="tel:'+esc(String(D.phone).replace(/[^+\d]/g,''))+'">'+esc(D.phone)+'</a><br><a href="mailto:'+esc(D.email)+'">'+esc(D.email)+'</a>';
+ const ct=esc(D.address)+(D.city?' · '+esc(D.city):'')+'<br>'+esc(D.hours)+'<br><a href="tel:'+esc(String(D.phone).replace(/[^+\d]/g,''))+'">'+esc(D.phone)+'</a><br><a href="mailto:'+esc(D.email)+'">'+esc(D.email)+'</a>';
  $('contactos').innerHTML=ct;$('footContactos').innerHTML=ct;
  $('marca').textContent=D.brand;$('footNota').textContent='© '+new Date().getFullYear()+' '+D.brand.toUpperCase()+' · '+D.tagline.toUpperCase()+' · MOÇAMBIQUE';
  $('sacoN').textContent=saco.reduce((a,i)=>a+i.q,0);
@@ -213,7 +213,7 @@ function juntar(id){const p=D.products.find(x=>x.id===id);if(!p||p.stock<=0)retu
  i?i.q++:saco.push({id,q:1});ultimoJunto=id;render();
  setTimeout(()=>{if(ultimoJunto===id){ultimoJunto='';render()}},1800)}
 function detalheLente(i){const l=D.lenses[i];if(!l)return;
- folha('<div class="foto"><img src="'+esc(l.img)+'" alt="'+esc(l.name)+'" style="object-fit:contain;background:var(--marfim2)"></div><div class="corpo"><span class="kicker">Lentes</span><h2 style="margin:8px 0 12px">'+esc(l.name)+'</h2><p style="font-size:18px;line-height:1.65">Preço desde <b style="font-weight:500;color:var(--ouro)">'+mt(l.price)+'</b>, conforme a tua graduação. Traz a receita ou marca o exame connosco.</p><a class="enviar" style="display:block;text-align:center;margin-top:18px" target="_blank" href="https://wa.me/'+esc(D.whatsapp)+'?text='+encodeURIComponent('Olá '+D.brand+'! Quero lentes '+l.name+' (desde '+mt(l.price)+').')+'">Pedir no WhatsApp</a><a class="enviar" style="display:block;text-align:center;margin-top:12px;background:transparent;color:var(--ebano);border:1px solid var(--ebano)" href="#exame" onclick="fechar()">Marcar exame de vista</a></div>')}
+ folha('<div class="foto"><img src="'+esc(l.img)+'" alt="'+esc(l.name)+'" style="object-fit:contain;background:var(--marfim2)"></div><div class="corpo"><span class="kicker">'+esc(D.lenses[i].cat||'Lentes')+'</span><h2 style="margin:8px 0 12px">'+esc(l.name)+'</h2><p style="font-size:18px;line-height:1.65">Preço desde <b style="font-weight:500;color:var(--ouro)">'+mt(l.price)+'</b>, conforme a tua graduação. Traz a receita ou marca o exame connosco.</p><a class="enviar" style="display:block;text-align:center;margin-top:18px" target="_blank" href="https://wa.me/'+esc(D.whatsapp)+'?text='+encodeURIComponent('Olá '+D.brand+'! Quero lentes '+l.name+' (desde '+mt(l.price)+').')+'">Pedir no WhatsApp</a><a class="enviar" style="display:block;text-align:center;margin-top:12px;background:transparent;color:var(--ebano);border:1px solid var(--ebano)" href="#exame" onclick="fechar()">Marcar exame de vista</a></div>')}
 function verFoto(i){const g=D.gallery[i];if(!g)return;
  folha('<div class="foto" style="height:78svh"><img src="'+esc(g)+'" alt="Retrato editorial com óculos" style="object-fit:contain;background:var(--ebano)"></div>')}
 function abrirSaco(){const sub=saco.reduce((a,i)=>a+D.products.find(p=>p.id===i.id).price*i.q,0);
