@@ -17,7 +17,7 @@ img.mini{width:110px;height:110px;object-fit:cover;border-radius:16px;margin-top
 <p><a href="index.html">← Ver site</a></p><h1 id="titulo">Admin</h1>
 <p>Edita tudo aqui. Imagens sempre por ficheiro. Guarda neste aparelho até ligar a base de dados do comprador.</p>
 <div id="ok">Guardado ✓</div><div id="app"></div>
-<script src="data.js"></script><script>
+<script src="hero.js"></script><script src="fotos.js"></script><script src="data.js"></script><script>
 let D=kuonaLoad();const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function guardar(){kuonaSave(D);$('ok').style.display='block';setTimeout(()=>$('ok').style.display='none',1600)}
 function campo(rot,path,val,area){return '<label>'+rot+(area?'<textarea rows="3" onchange="por(\''+path+'\',this.value)">'+esc(val)+'</textarea>':'<input value="'+esc(val)+'" onchange="por(\''+path+'\',this.value)">')+'</label>'}
